@@ -7,5 +7,7 @@ public record BookingRequest(
         LocalDate checkInDate,
         LocalDate checkOutDate,
         String guestFirstName,
-        String guestLastName
+        String guestLastName,
+        int numberOfGuests,
+        String specialRequests
 ) {}

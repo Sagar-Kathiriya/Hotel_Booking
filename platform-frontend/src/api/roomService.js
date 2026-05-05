@@ -15,3 +15,8 @@ export async function getRooms(checkIn = null, checkOut = null) {
     const response = await axiosInstance.get('/rooms', { params });
     return response.data;
 }
+
+export async function getRoomById(id) {
+    const response = await axiosInstance.get(`/rooms/${id}`);
+    return response.data;
+}

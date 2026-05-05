@@ -54,7 +54,9 @@ public class BookingService {
                 request.guestFirstName(),
                 request.guestLastName(),
                 totalPrice,
-                confirmationNumber
+                confirmationNumber,
+                request.numberOfGuests(),
+                request.specialRequests()
         );
 
         return bookingMapper.toResponse(bookingRepository.save(booking));

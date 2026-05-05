@@ -37,6 +37,12 @@ public class Booking {
     private String confirmationNumber;
 
     @Column(nullable = false)
+    private int numberOfGuests;
+
+    @Column(length = 500)
+    private String specialRequests;
+
+    @Column(nullable = false)
     private LocalDateTime createdAt;
 
     protected Booking() {
@@ -45,7 +51,8 @@ public class Booking {
 
     public Booking(Room room, LocalDate checkInDate, LocalDate checkOutDate,
                    String guestFirstName, String guestLastName,
-                   BigDecimal totalPrice, String confirmationNumber) {
+                   BigDecimal totalPrice, String confirmationNumber,
+                   int numberOfGuests, String specialRequests) {
         this.room = room;
         this.checkInDate = checkInDate;
         this.checkOutDate = checkOutDate;
@@ -53,6 +60,8 @@ public class Booking {
         this.guestLastName = guestLastName;
         this.totalPrice = totalPrice;
         this.confirmationNumber = confirmationNumber;
+        this.numberOfGuests = numberOfGuests;
+        this.specialRequests = specialRequests;
         this.createdAt = LocalDateTime.now();
     }
 
@@ -64,5 +73,7 @@ public class Booking {
     public String getGuestLastName() { return guestLastName; }
     public BigDecimal getTotalPrice() { return totalPrice; }
     public String getConfirmationNumber() { return confirmationNumber; }
+    public int getNumberOfGuests() { return numberOfGuests; }
+    public String getSpecialRequests() { return specialRequests; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

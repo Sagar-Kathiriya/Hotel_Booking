@@ -18,6 +18,11 @@ public class RoomController {
         this.roomService = roomService;
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<RoomResponse> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(roomService.findById(id));
+    }
+
     /**
      * GET /api/rooms                              → all rooms
      * GET /api/rooms?checkIn=2025-10-13&checkOut=2025-10-15  → available rooms only

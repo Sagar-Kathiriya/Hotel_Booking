@@ -22,6 +22,13 @@ public class RoomService {
         this.roomMapper = roomMapper;
     }
 
+    public RoomResponse findById(Long id) {
+        Room room = roomRepository.findById(id)
+                .orElseThrow(() -> new ch.hslu.eduse.hotelbooking.common.exceptions.ResourceNotFoundException(
+                        "Room not found: " + id));
+        return roomMapper.toResponse(room, room.getTotalRooms());
+    }
+
     /**
      * Returns all rooms with availableRooms = totalRooms (no date filter).
      */

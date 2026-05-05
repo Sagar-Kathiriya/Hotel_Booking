@@ -20,7 +20,9 @@ public class BookingMapper {
                 booking.getGuestFirstName(),
                 booking.getGuestLastName(),
                 booking.getTotalPrice(),
-                nights
+                nights,
+                booking.getNumberOfGuests(),
+                booking.getSpecialRequests()
         );
     }
 }

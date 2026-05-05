@@ -13,5 +13,7 @@ public record BookingResponse(
         String guestFirstName,
         String guestLastName,
         BigDecimal totalPrice,
-        long nights
+        long nights,
+        int numberOfGuests,
+        String specialRequests
 ) {}
