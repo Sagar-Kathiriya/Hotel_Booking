@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: hotel-booking
+
+  profiles:
+    active: dev
+
+logging:
+  level:
+    root: INFO
+
+app:
+  cors:
+    allowed-origins: []
