@@ -28,3 +28,6 @@ app:
   cors:
     allowed-origins:
       - "http://localhost:5173"
+  jwt:
+    secret: "dGhpcy1pcy1hLWRldi1vbmx5LWp3dC1zZWNyZXQta2V5"
+    expiration-ms: 86400000
