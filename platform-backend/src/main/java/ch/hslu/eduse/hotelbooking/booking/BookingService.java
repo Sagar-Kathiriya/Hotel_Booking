@@ -18,13 +18,16 @@ public class BookingService {
     private final BookingRepository bookingRepository;
     private final RoomRepository roomRepository;
     private final BookingMapper bookingMapper;
+    private final EmailService emailService;
 
     public BookingService(BookingRepository bookingRepository,
                           RoomRepository roomRepository,
-                          BookingMapper bookingMapper) {
+                          BookingMapper bookingMapper,
+                          EmailService emailService) {
         this.bookingRepository = bookingRepository;
         this.roomRepository = roomRepository;
         this.bookingMapper = bookingMapper;
+        this.emailService = emailService;
     }
 
     @Transactional
@@ -53,13 +56,16 @@ public class BookingService {
                 request.checkOutDate(),
                 request.guestFirstName(),
                 request.guestLastName(),
+                request.guestEmail(),
                 totalPrice,
                 confirmationNumber,
                 request.numberOfGuests(),
                 request.specialRequests()
         );
 
-        return bookingMapper.toResponse(bookingRepository.save(booking));
+        BookingResponse response = bookingMapper.toResponse(bookingRepository.save(booking));
+        emailService.sendBookingConfirmation(response);
+        return response;
     }
 
     public BookingResponse findByConfirmationNumber(String confirmationNumber) {

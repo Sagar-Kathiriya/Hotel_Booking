@@ -6,7 +6,7 @@ const axiosInstance = axios.create(
         headers: {
             'Content-Type': 'application/json'
         },
-        timeout: 5000  // 5 seconds
+        timeout: 15000  // 15 seconds
     }
 );
 

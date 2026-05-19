@@ -19,6 +19,7 @@ public class BookingMapper {
                 booking.getCheckOutDate(),
                 booking.getGuestFirstName(),
                 booking.getGuestLastName(),
+                booking.getGuestEmail(),
                 booking.getTotalPrice(),
                 nights,
                 booking.getNumberOfGuests(),

@@ -173,6 +173,75 @@ const s = {
         fontWeight: '600',
         cursor: 'pointer',
     },
+    btnDanger: {
+        flex: 1,
+        minWidth: '130px',
+        padding: '0.75rem 1rem',
+        background: 'white',
+        color: '#e74c3c',
+        border: '1.5px solid #e74c3c',
+        borderRadius: '8px',
+        fontSize: '0.9rem',
+        fontWeight: '600',
+        cursor: 'pointer',
+    },
+
+    // Cancelled hero
+    cancelledHero: {
+        background: 'linear-gradient(135deg, #c0392b 0%, #e74c3c 100%)',
+        padding: '2.5rem 2rem 2rem',
+        textAlign: 'center',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: '0.8rem',
+    },
+    cancelledNote: {
+        background: '#fff5f5',
+        border: '1.5px solid #fed7d7',
+        borderRadius: '8px',
+        padding: '1rem 1.2rem',
+        color: '#c53030',
+        fontSize: '0.9rem',
+        lineHeight: '1.5',
+        marginBottom: '1.5rem',
+        textAlign: 'center',
+    },
+
+    // Confirm-cancel dialog
+    overlay: {
+        position: 'fixed',
+        inset: 0,
+        background: 'rgba(0,0,0,0.45)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 100,
+        padding: '1rem',
+    },
+    dialog: {
+        background: 'white',
+        borderRadius: '14px',
+        padding: '2rem',
+        maxWidth: '380px',
+        width: '100%',
+        boxShadow: '0 16px 48px rgba(0,0,0,0.2)',
+        textAlign: 'center',
+    },
+    dialogIcon: { fontSize: '2.5rem', marginBottom: '0.75rem' },
+    dialogTitle: { fontSize: '1.1rem', fontWeight: '700', color: '#2c3e50', margin: '0 0 0.5rem' },
+    dialogMsg: { fontSize: '0.88rem', color: '#666', margin: '0 0 1.5rem', lineHeight: '1.6' },
+    dialogActions: { display: 'flex', gap: '0.75rem' },
+    dialogKeep: {
+        flex: 1, padding: '0.7rem', background: 'white', color: '#2c3e50',
+        border: '1.5px solid #cbd5e1', borderRadius: '8px', fontWeight: '600',
+        cursor: 'pointer', fontSize: '0.9rem',
+    },
+    dialogConfirm: {
+        flex: 1, padding: '0.7rem', background: '#e74c3c', color: 'white',
+        border: 'none', borderRadius: '8px', fontWeight: '600',
+        cursor: 'pointer', fontSize: '0.9rem',
+    },
 
     // States
     center: { textAlign: 'center', padding: '4rem 2rem', color: '#888' },
@@ -369,6 +438,8 @@ export default function BookingConfirmation() {
     const [booking,  setBooking]  = useState(location.state?.booking ?? null);
     const [loading,  setLoading]  = useState(!location.state?.booking);
     const [fetchErr, setFetchErr] = useState(null);
+    const [cancelled,        setCancelled]        = useState(false);
+    const [showCancelDialog, setShowCancelDialog] = useState(false);
 
     // Ref-based fallback — recover via ?ref=HSLU-CH-XXXX in URL
     const refParam = searchParams.get('ref');
@@ -421,16 +492,26 @@ export default function BookingConfirmation() {
         <div style={s.page}>
             <div style={s.card}>
 
-                {/* ── Green hero header ── */}
-                <div style={s.hero}>
-                    <CheckmarkIcon />
-                    <h1 style={s.heroTitle}>Your booking is confirmed!</h1>
-                    <p style={s.heroSub}>
-                        A summary of your stay is shown below. Keep your booking ID safe.
-                    </p>
-                    <p style={s.confNumLabel}>BOOKING ID</p>
-                    <p style={s.confNum}>{booking.confirmationNumber}</p>
-                </div>
+                {/* ── Hero header — green when confirmed, red when cancelled ── */}
+                {cancelled ? (
+                    <div style={s.cancelledHero}>
+                        <span style={{ fontSize: '3rem' }}>✕</span>
+                        <h1 style={s.heroTitle}>Booking Cancelled</h1>
+                        <p style={s.heroSub}>
+                            Your booking <strong>{booking.confirmationNumber}</strong> has been cancelled.
+                        </p>
+                    </div>
+                ) : (
+                    <div style={s.hero}>
+                        <CheckmarkIcon />
+                        <h1 style={s.heroTitle}>Your booking is confirmed!</h1>
+                        <p style={s.heroSub}>
+                            A summary of your stay is shown below. Keep your booking ID safe.
+                        </p>
+                        <p style={s.confNumLabel}>BOOKING ID</p>
+                        <p style={s.confNum}>{booking.confirmationNumber}</p>
+                    </div>
+                )}
 
                 {/* ── Body ── */}
                 <div style={s.body}>
@@ -497,6 +578,14 @@ export default function BookingConfirmation() {
                         <span style={s.totalAmount}>CHF {Number(booking.totalPrice).toFixed(2)}</span>
                     </div>
 
+                    {/* Cancellation note — only shown after cancel */}
+                    {cancelled && (
+                        <div style={s.cancelledNote}>
+                            Your booking has been successfully cancelled. No charges have been applied.
+                            If you need assistance, please contact us at hotel@hslu.ch.
+                        </div>
+                    )}
+
                     {/* Actions */}
                     <div style={s.actions}>
                         <button
@@ -505,27 +594,67 @@ export default function BookingConfirmation() {
                         >
                             Go to Home
                         </button>
-                        <button
-                            style={s.btnSecondary}
-                            onClick={() => {
-                                // Deep-link to this confirmation via ?ref so it survives refresh
-                                const url = `${window.location.origin}/booking/confirmation?ref=${booking.confirmationNumber}`;
-                                navigator.clipboard?.writeText(url);
-                                navigate(
-                                    `/booking/confirmation?ref=${booking.confirmationNumber}`,
-                                    { state: { booking }, replace: true }
-                                );
-                            }}
-                        >
-                            View / Share Booking
-                        </button>
-                        <button
-                            style={s.btnGreen}
-                            onClick={() => downloadPDF(booking)}
-                        >
-                            Download PDF
-                        </button>
+                        {!cancelled && (
+                            <>
+                                <button
+                                    style={s.btnSecondary}
+                                    onClick={() => {
+                                        const url = `${window.location.origin}/booking/confirmation?ref=${booking.confirmationNumber}`;
+                                        navigator.clipboard?.writeText(url);
+                                        navigate(
+                                            `/booking/confirmation?ref=${booking.confirmationNumber}`,
+                                            { state: { booking }, replace: true }
+                                        );
+                                    }}
+                                >
+                                    View / Share
+                                </button>
+                                <button
+                                    style={s.btnGreen}
+                                    onClick={() => downloadPDF(booking)}
+                                >
+                                    Download PDF
+                                </button>
+                                <button
+                                    style={s.btnDanger}
+                                    onClick={() => setShowCancelDialog(true)}
+                                >
+                                    Cancel Booking
+                                </button>
+                            </>
+                        )}
                     </div>
+
+                    {/* ── Confirm-cancel dialog ── */}
+                    {showCancelDialog && (
+                        <div style={s.overlay} onClick={() => setShowCancelDialog(false)}>
+                            <div style={s.dialog} onClick={e => e.stopPropagation()}>
+                                <div style={s.dialogIcon}>🗑️</div>
+                                <p style={s.dialogTitle}>Cancel this booking?</p>
+                                <p style={s.dialogMsg}>
+                                    You're about to cancel booking <strong>{booking.confirmationNumber}</strong>.
+                                    This action cannot be undone.
+                                </p>
+                                <div style={s.dialogActions}>
+                                    <button
+                                        style={s.dialogKeep}
+                                        onClick={() => setShowCancelDialog(false)}
+                                    >
+                                        Keep Booking
+                                    </button>
+                                    <button
+                                        style={s.dialogConfirm}
+                                        onClick={() => {
+                                            setShowCancelDialog(false);
+                                            setCancelled(true);
+                                        }}
+                                    >
+                                        Yes, Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
                 </div>
             </div>

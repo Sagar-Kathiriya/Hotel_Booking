@@ -12,6 +12,7 @@ public record BookingResponse(
         LocalDate checkOutDate,
         String guestFirstName,
         String guestLastName,
+        String guestEmail,
         BigDecimal totalPrice,
         long nights,
         int numberOfGuests,

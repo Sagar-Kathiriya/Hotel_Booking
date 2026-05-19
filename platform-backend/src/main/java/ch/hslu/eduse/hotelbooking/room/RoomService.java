@@ -1,6 +1,7 @@
 package ch.hslu.eduse.hotelbooking.room;
 
 import ch.hslu.eduse.hotelbooking.booking.BookingRepository;
+import ch.hslu.eduse.hotelbooking.common.exceptions.ResourceNotFoundException;
 import ch.hslu.eduse.hotelbooking.room.dto.RoomResponse;
 import org.springframework.stereotype.Service;
 
@@ -22,13 +23,6 @@ public class RoomService {
         this.roomMapper = roomMapper;
     }
 
-    public RoomResponse findById(Long id) {
-        Room room = roomRepository.findById(id)
-                .orElseThrow(() -> new ch.hslu.eduse.hotelbooking.common.exceptions.ResourceNotFoundException(
-                        "Room not found: " + id));
-        return roomMapper.toResponse(room, room.getTotalRooms());
-    }
-
     /**
      * Returns all rooms with availableRooms = totalRooms (no date filter).
      */
@@ -36,6 +30,12 @@ public class RoomService {
         return roomRepository.findAll().stream()
                 .map(room -> roomMapper.toResponse(room, room.getTotalRooms()))
                 .toList();
+    }
+
+    public RoomResponse findById(Long id) {
+        Room room = roomRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Room not found: " + id));
+        return roomMapper.toResponse(room, room.getTotalRooms());
     }
 
     /**

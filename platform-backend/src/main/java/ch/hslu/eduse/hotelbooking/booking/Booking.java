@@ -30,6 +30,9 @@ public class Booking {
     @Column(nullable = false)
     private String guestLastName;
 
+    @Column(nullable = false)
+    private String guestEmail;
+
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal totalPrice;
 
@@ -50,7 +53,7 @@ public class Booking {
     }
 
     public Booking(Room room, LocalDate checkInDate, LocalDate checkOutDate,
-                   String guestFirstName, String guestLastName,
+                   String guestFirstName, String guestLastName, String guestEmail,
                    BigDecimal totalPrice, String confirmationNumber,
                    int numberOfGuests, String specialRequests) {
         this.room = room;
@@ -58,6 +61,7 @@ public class Booking {
         this.checkOutDate = checkOutDate;
         this.guestFirstName = guestFirstName;
         this.guestLastName = guestLastName;
+        this.guestEmail = guestEmail;
         this.totalPrice = totalPrice;
         this.confirmationNumber = confirmationNumber;
         this.numberOfGuests = numberOfGuests;
@@ -71,6 +75,7 @@ public class Booking {
     public LocalDate getCheckOutDate() { return checkOutDate; }
     public String getGuestFirstName() { return guestFirstName; }
     public String getGuestLastName() { return guestLastName; }
+    public String getGuestEmail() { return guestEmail; }
     public BigDecimal getTotalPrice() { return totalPrice; }
     public String getConfirmationNumber() { return confirmationNumber; }
     public int getNumberOfGuests() { return numberOfGuests; }

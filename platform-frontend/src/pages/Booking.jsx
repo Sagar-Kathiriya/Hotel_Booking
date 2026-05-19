@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from 'react-router';
 import { getRoomById } from '../api/roomService.js';
 import { createBooking } from '../api/bookingService.js';
 import FormField from '../components/FormField.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 
 const styles = {
     page: { padding: '2rem', maxWidth: '680px', margin: '0 auto' },
@@ -86,6 +87,7 @@ function nightsBetween(checkIn, checkOut) {
 export default function Booking() {
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
+    const { user } = useAuth();
 
     const roomId   = searchParams.get('roomId');
     const checkIn  = searchParams.get('checkIn');
@@ -141,6 +143,7 @@ export default function Booking() {
                 checkOutDate: checkOut,
                 guestFirstName: form.guestFirstName.trim(),
                 guestLastName: form.guestLastName.trim(),
+                guestEmail: user?.email ?? '',
                 numberOfGuests: form.numberOfGuests,
                 specialRequests: form.specialRequests.trim() || null,
             });
