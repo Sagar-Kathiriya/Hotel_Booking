@@ -29,6 +29,7 @@ export default function Header() {
                 <ul className="nav-links nav-auth">
                     {user ? (
                         <>
+                            <li><NavLink to="/my-bookings">My Bookings</NavLink></li>
                             <li className="nav-greeting">Hi, {user.firstName}</li>
                             <li>
                                 <button className="nav-logout-btn" onClick={handleLogout}>

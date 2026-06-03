@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
-import { getBookingByConfirmation } from '../api/bookingService.js';
+import { getBookingByConfirmation, cancelBooking } from '../api/bookingService.js';
 import { jsPDF } from 'jspdf';
 
 // ─── Styles ──────────────────────────────────────────────────────────────────
@@ -440,6 +440,8 @@ export default function BookingConfirmation() {
     const [fetchErr, setFetchErr] = useState(null);
     const [cancelled,        setCancelled]        = useState(false);
     const [showCancelDialog, setShowCancelDialog] = useState(false);
+    const [cancelling,       setCancelling]       = useState(false);
+    const [cancelError,      setCancelError]      = useState(null);
 
     // Ref-based fallback — recover via ?ref=HSLU-CH-XXXX in URL
     const refParam = searchParams.get('ref');
@@ -635,6 +637,11 @@ export default function BookingConfirmation() {
                                     You're about to cancel booking <strong>{booking.confirmationNumber}</strong>.
                                     This action cannot be undone.
                                 </p>
+                                {cancelError && (
+                                    <p style={{ color: '#e74c3c', fontSize: '0.85rem', margin: '0 0 1rem' }}>
+                                        {cancelError}
+                                    </p>
+                                )}
                                 <div style={s.dialogActions}>
                                     <button
                                         style={s.dialogKeep}
@@ -643,13 +650,23 @@ export default function BookingConfirmation() {
                                         Keep Booking
                                     </button>
                                     <button
-                                        style={s.dialogConfirm}
-                                        onClick={() => {
-                                            setShowCancelDialog(false);
-                                            setCancelled(true);
+                                        style={{ ...s.dialogConfirm, opacity: cancelling ? 0.6 : 1 }}
+                                        disabled={cancelling}
+                                        onClick={async () => {
+                                            setCancelling(true);
+                                            setCancelError(null);
+                                            try {
+                                                await cancelBooking(booking.confirmationNumber, booking.guestEmail);
+                                                setShowCancelDialog(false);
+                                                setCancelled(true);
+                                            } catch {
+                                                setCancelError('Cancellation failed. Please try again.');
+                                            } finally {
+                                                setCancelling(false);
+                                            }
                                         }}
                                     >
-                                        Yes, Cancel
+                                        {cancelling ? 'Cancelling…' : 'Yes, Cancel'}
                                     </button>
                                 </div>
                             </div>

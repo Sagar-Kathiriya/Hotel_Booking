@@ -5,11 +5,14 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     Optional<Booking> findByConfirmationNumber(String confirmationNumber);
+
+    List<Booking> findByGuestEmail(String guestEmail);
 
     /**
      * Counts bookings for a given room that overlap with [checkIn, checkOut).

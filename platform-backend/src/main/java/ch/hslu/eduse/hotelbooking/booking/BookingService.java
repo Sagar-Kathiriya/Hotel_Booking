@@ -10,7 +10,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class BookingService {
@@ -73,5 +75,26 @@ public class BookingService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Booking not found: " + confirmationNumber));
         return bookingMapper.toResponse(booking);
+    }
+
+    public List<BookingResponse> findBookingsByGuestEmail(String guestEmail) {
+        return bookingRepository.findByGuestEmail(guestEmail).stream()
+                .map(bookingMapper::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public void cancelBooking(String confirmationNumber, String guestEmail) {
+        Booking booking = bookingRepository.findByConfirmationNumber(confirmationNumber)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Booking not found: " + confirmationNumber));
+
+        if (!booking.getGuestEmail().equalsIgnoreCase(guestEmail)) {
+            throw new SecurityException("You are not authorized to cancel this booking.");
+        }
+
+        bookingRepository.delete(booking);
+        // Optionally, send a cancellation email
+        // emailService.sendBookingCancellation(bookingMapper.toResponse(booking));
     }
 }

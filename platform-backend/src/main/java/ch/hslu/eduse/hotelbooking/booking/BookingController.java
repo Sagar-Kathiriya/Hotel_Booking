@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/bookings")
@@ -29,5 +30,18 @@ public class BookingController {
     public ResponseEntity<BookingResponse> findByConfirmationNumber(
             @PathVariable String confirmationNumber) {
         return ResponseEntity.ok(bookingService.findByConfirmationNumber(confirmationNumber));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<BookingResponse>> findByEmail(@RequestParam String email) {
+        return ResponseEntity.ok(bookingService.findBookingsByGuestEmail(email));
+    }
+
+    @DeleteMapping("/{confirmationNumber}")
+    public ResponseEntity<Void> cancel(
+            @PathVariable String confirmationNumber,
+            @RequestParam String email) {
+        bookingService.cancelBooking(confirmationNumber, email);
+        return ResponseEntity.noContent().build();
     }
 }
